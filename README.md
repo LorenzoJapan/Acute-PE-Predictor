@@ -33,12 +33,13 @@ On the Wells Expanded Criteria Pathway, PERC and YEARS items already captured du
 - Konstantinides SV, Meyer G, Becattini C, Bueno H, Geersing GJ, Harjola VP, et al. 2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS). *Eur Heart J.* 2020;41(4):543-603.
 - Creager MA, Barnes GD, Giri J, Mukherjee D, Jones WS, Burnett AE, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN guideline for the evaluation and management of acute pulmonary embolism in adults: a report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines. *Circulation.* 2026;153:e00-e00.
 
-Full citations and methodology notes are also shown in-app, under "About this tool & sources" on the home screen.
+In the app, the home screen footer links to three screens: **About** (medical disclaimer and methodology notes), **Privacy**, and **References** (full citations).
 
 ## Files
 
 - `index.html` — the complete app (single-file HTML/CSS/JS, no build step, no dependencies). Open it directly in a browser.
 - `tests/test_flows.js` — a Playwright regression test driving the real UI through the PERC (low-probability), YEARS-adjusted (moderate-probability), and instability/bedside-TTE (high-probability) branches end to end (24 assertions). Run with `node tests/test_flows.js` (requires `playwright`).
+- `tests/test_privacy.js` — a Playwright test proving patient inputs stay on the device: it drives both pathways end to end (including Copy Summary) and asserts the page makes no outbound request, then attempts fetch, XHR, `sendBeacon`, an image beacon and a form post to a real local server and asserts the Content-Security-Policy blocks every one (the server receives nothing). It also checks that no cookies or browser storage are written, that the embedded fonts load, that numeric fields opt out of autofill, and that the privacy statement is shown. Run with `node tests/test_privacy.js`.
 - `tests/test_gw_flows.js` — a Playwright regression test for both home-screen pathways: the Wells Expanded Criteria Pathway driven end to end through the original structured-assessment screens, and the Clinical Gestalt Pathway across all three probability tiers, PERC negative/positive, YEARS thresholds, the bedside-TTE branch, and copy/restart. Run with `node tests/test_gw_flows.js`.
 - `validation_200/` — an independent 200-synthetic-patient, **end-to-end** validation covering the full pipeline (pretest probability → PERC → YEARS-adjusted D-dimer threshold → D-dimer interpretation → recommended test), split 100 patients through the Wells Expanded Criteria Pathway and 100 through the Clinical Gestalt Pathway:
   - `generate_reference.py` — generates the 200 patients (seed 2026) and scores each end to end with a from-scratch Python reference implementation. D-dimer values over-sample the exact threshold boundaries (499/500/999/1000) so the strict `<` rule is exercised. Run with `python3 generate_reference.py`.
@@ -53,6 +54,10 @@ Full citations and methodology notes are also shown in-app, under "About this to
   - Last run: **89/89 binding cases passed**. Verified non-vacuous by seeding five clinical defects (dropping a PERC criterion, shifting the PERC age cut-off, relaxing the D-dimer comparison to `<=`, narrowing the PERC SpO₂ criterion, changing the YEARS 500 threshold) — all five were caught.
 
 Note that "accuracy" in this validation means agreement between the live app and its own documented algorithm (a correctness/regression check) — these are synthetic patients with no real diagnosis, so there's no clinical ground truth involved.
+
+## Privacy
+
+The app collects no patient identifiers (no name, MRN, dates, or free-text notes) and never stores or transmits anything it is given. All inputs live in page memory and are cleared on New Assessment or when the page closes; nothing is written to cookies or browser storage. The page makes no network requests: the Manrope and IBM Plex Mono fonts (SIL Open Font License 1.1) are embedded in `index.html` rather than loaded from Google Fonts, and a Content-Security-Policy (`connect-src 'none'`, `form-action 'none'`, `default-src 'none'`) has the browser block any outbound connection, so a future edit cannot silently start sending data. `tests/test_privacy.js` verifies this. Copy Summary writes a de-identified summary to the local clipboard only.
 
 ## Running it
 

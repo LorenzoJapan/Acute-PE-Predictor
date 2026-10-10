@@ -278,6 +278,21 @@ function assert(cond, msg) {
   const structuredScreensPresent = await page.locator('#scr-resp, #scr-assoc, #scr-judgment, #scr-results, #scr-perc, #scr-ddimer, #scr-final').count();
   assert(structuredScreensPresent === 7, 'all 7 original structured-assessment screens exist in the DOM, got ' + structuredScreensPresent);
 
+  // ---------- Test 10: home footer links open About, Privacy and References, and back returns home ----------
+  console.log('\nTest 10: About / Privacy / References links on the home screen');
+  for (const [key, title] of [['about', 'About'], ['privacy', 'Privacy'], ['references', 'References']]) {
+    await page.click('#scr-home [data-go="' + key + '"]');
+    await page.waitForSelector('#scr-' + key + '.active');
+    const navTitle = await page.textContent('#scr-' + key + ' .nav-title');
+    assert(navTitle.trim() === title, title + ' link opens the ' + title + ' screen');
+    await page.click('#scr-' + key + ' [data-back="home"]');
+    await page.waitForSelector('#scr-home.active');
+  }
+  const refCount = await page.locator('#scr-references .ref-list li').count();
+  assert(refCount === 6, 'References screen lists all 6 references, got ' + refCount);
+  const aboutHasMoved = await page.locator('#scr-about #privacy-statement, #scr-about .ref-list').count();
+  assert(aboutHasMoved === 0, 'Privacy and References no longer duplicated on the About screen');
+
   console.log('\nConsole/page errors captured: ' + consoleErrors.length);
   if (consoleErrors.length) {
     consoleErrors.forEach(e => console.log('  ERROR: ' + e));
