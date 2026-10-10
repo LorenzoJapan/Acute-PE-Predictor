@@ -3,10 +3,10 @@
 const { chromium } = require('playwright');
 const path = require('path');
 
-const FILE_URL = 'file://' + path.resolve(__dirname, 'index.html');
+const FILE_URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 
 async function withPage(fn) {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto(FILE_URL);
   try {
@@ -42,7 +42,7 @@ async function checkRiskItems(page, keys) {
 }
 
 async function pickAltDx(page, val) {
-  await page.click('#seg-altdx [data-val="' + val + '"]');
+  await page.click('#altdx-list [data-key="' + val + '"]');
 }
 
 async function seeResults(page) {
@@ -105,7 +105,7 @@ function log(label, ok, detail) {
 
     await page.click('#btn-perc-continue'); // -> ddimer
     const val = await page.textContent('#ddimer-threshold-value');
-    log('Scenario B: D-dimer threshold is 1000', val.replace(/\s/g, '') === '<1000ng/mL', 'got "' + val + '"');
+    log('Scenario B: D-dimer threshold is 1000', val.replace(/\s/g, '') === '<1000ng/mLFEU', 'got "' + val + '"');
     const pretext = await page.textContent('#ddimer-pretext');
     log('Scenario B: pretext flags PERC-positive', /PERC-POSITIVE/.test(pretext), 'got "' + pretext + '"');
   });
@@ -128,7 +128,7 @@ function log(label, ok, detail) {
     log('Scenario C: moderate routes straight to D-dimer (no PERC)', active === 'ddimer', 'got "' + active + '"');
 
     const val = await page.textContent('#ddimer-threshold-value');
-    log('Scenario C: 0 YEARS items -> threshold 1000', val.replace(/\s/g, '') === '<1000ng/mL', 'got "' + val + '"');
+    log('Scenario C: 0 YEARS items -> threshold 1000', val.replace(/\s/g, '') === '<1000ng/mLFEU', 'got "' + val + '"');
     const pretext = await page.textContent('#ddimer-pretext');
     log('Scenario C: pretext shows YEARS 0/3', /YEARS 0\/3/.test(pretext), 'got "' + pretext + '"');
   });
@@ -148,7 +148,7 @@ function log(label, ok, detail) {
 
     await page.click('#btn-next-step');
     const val = await page.textContent('#ddimer-threshold-value');
-    log('Scenario D: 1 YEARS item (hemoptysis) -> threshold 500', val.replace(/\s/g, '') === '<500ng/mL', 'got "' + val + '"');
+    log('Scenario D: 1 YEARS item (hemoptysis) -> threshold 500', val.replace(/\s/g, '') === '<500ng/mLFEU', 'got "' + val + '"');
     const pretext = await page.textContent('#ddimer-pretext');
     log('Scenario D: pretext shows YEARS 1/3', /YEARS 1\/3/.test(pretext), 'got "' + pretext + '"');
 
