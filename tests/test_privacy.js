@@ -163,8 +163,8 @@ function assert(cond, msg) {
   await page.waitForSelector('#scr-privacy.active');
   assert(await page.isVisible('#privacy-statement'), 'home screen Privacy link opens the privacy statement');
   const privacy = await page.textContent('#privacy-statement');
-  assert(privacy.includes('processed only on this device') && privacy.includes('No patient identifiers'),
-         'privacy statement says inputs stay on the device and no identifiers are requested');
+  assert(privacy.includes('Answers stay on this device') && privacy.includes('No protected health information'),
+         'privacy statement says answers stay on the device and no PHI is collected');
 
   await browser.close();
   server.close();
