@@ -37,7 +37,8 @@ In the app, the home screen footer links to three screens: **About** (medical di
 
 ## Files
 
-- `index.html` — the complete app (single-file HTML/CSS/JS, no build step, no dependencies). Open it directly in a browser.
+- `index.html` — the complete app (single-file HTML/CSS/JS, no build step, no dependencies; only the home screen icon is a separate file). Open it directly in a browser.
+- `icons/` — the iPhone home screen icon: `apple-touch-icon.png` (180 px, linked from `index.html`; upload it alongside the page) and `icon-1024.png` (full-size master).
 - `tests/test_flows.js` — a Playwright regression test driving the real UI through the PERC (low-probability), YEARS-adjusted (moderate-probability), and instability/bedside-TTE (high-probability) branches end to end (28 assertions). Run with `node tests/test_flows.js` (requires `playwright`).
 - `tests/test_privacy.js` — a Playwright test proving patient inputs stay on the device: it drives both pathways end to end (including Copy Summary) and asserts the page makes no outbound request, then attempts fetch, XHR, `sendBeacon`, an image beacon and a form post to a real local server and asserts the Content-Security-Policy blocks every one (the server receives nothing). It also checks that no cookies or browser storage are written, that the embedded fonts load, that numeric fields opt out of autofill, and that the privacy statement is shown. Run with `node tests/test_privacy.js`.
 - `tests/test_gw_flows.js` — a Playwright regression test for both home-screen pathways: the Wells Expanded Criteria Pathway driven end to end through the original structured-assessment screens, and the Clinical Gestalt Pathway across all three probability tiers, PERC negative/positive, YEARS thresholds, the bedside-TTE branch, and copy/restart. Run with `node tests/test_gw_flows.js`.
@@ -57,7 +58,7 @@ Note that "accuracy" in this validation means agreement between the live app and
 
 ## Privacy
 
-The app collects no patient identifiers (no name, MRN, dates, or free-text notes) and never stores or transmits anything it is given. All inputs live in page memory and are cleared on New Assessment or when the page closes; nothing is written to cookies or browser storage. The page makes no network requests: the Manrope and IBM Plex Mono fonts (SIL Open Font License 1.1) are embedded in `index.html` rather than loaded from Google Fonts, and a Content-Security-Policy (`connect-src 'none'`, `form-action 'none'`, `default-src 'none'`) has the browser block any outbound connection, so a future edit cannot silently start sending data. `tests/test_privacy.js` verifies this. Copy Summary writes a de-identified summary to the local clipboard only.
+The app collects no patient identifiers (no name, MRN, dates, or free-text notes) and never stores or transmits anything it is given. All inputs live in page memory and are cleared on New Assessment or when the page closes; nothing is written to cookies or browser storage. The page contacts no other site. The only file it refers to is its own home screen icon (`icons/apple-touch-icon.png`), which an iPhone may fetch from the same site; that request carries no patient input. The Manrope and IBM Plex Mono fonts (SIL Open Font License 1.1) are embedded in `index.html` rather than loaded from Google Fonts, and a Content-Security-Policy (`connect-src 'none'`, `form-action 'none'`, `default-src 'none'`) has the browser block any connection to another site, so a future edit cannot silently start sending data elsewhere. `img-src` allows `'self'` only so the icon can load. `tests/test_privacy.js` verifies this. Copy Summary writes a de-identified summary to the local clipboard only.
 
 ## Running it
 
